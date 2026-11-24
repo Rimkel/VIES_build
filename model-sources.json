@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-25",
+  "weights": [
+    {
+      "name": "E2FGVI-HQ",
+      "path": "weights/inpainting/e2fgvi/release_model/E2FGVI-HQ-CVPR22.pth",
+      "repository": "https://github.com/MCG-NKU/E2FGVI",
+      "download": "https://drive.google.com/file/d/10wGdKSUOie0XmCr8SQ2A2FeDe-mfn5w3/view",
+      "size_bytes": 164535938,
+      "sha256": "afff989d41205598a79ce24630b9c83af4b0a06f45b137979a25937d94c121a5"
+    },
+    {
+      "name": "GlobalFlowNet",
+      "path": "weights/stabilization/globalflow/GlobalFlowNets/trainedModels/GFlowNet.pth",
+      "repository": "https://github.com/GlobalFlowNet/GlobalFlowNet",
+      "download": "https://raw.githubusercontent.com/GlobalFlowNet/GlobalFlowNet/master/Code/GlobalFlowNets/trainedModels/GFlowNet.pth",
+      "size_bytes": 37541057,
+      "sha256": "026ec0da2eddfec228b721d97c7a6c9142530e65bfe00b2b8ce4e73c31c29e56"
+    },
+    {
+      "name": "propagation_model",
+      "path": "weights/segmentation/mivos/saves/propagation_model.pth",
+      "repository": "https://github.com/hkchengrex/MiVOS",
+      "download": "https://drive.google.com/file/d/19dfbVDndFkboGLHESi8DGtuxF1B21Nm8/view",
+      "size_bytes": 215209388,
+      "sha256": "4f9aef2a04de21d6b37dce2483556361a42dcd3147cff85c2215b326363c5d6f"
+    },
+    {
+      "name": "fusion",
+      "path": "weights/segmentation/mivos/saves/fusion.pth",
+      "repository": "https://github.com/hkchengrex/MiVOS",
+      "download": "https://drive.google.com/file/d/1Lc1lI5-ix4WsCRdipACXgvS3G-o0lMoz/view",
+      "size_bytes": 164123,
+      "sha256": "fa41f26460d6d2231b6ce3f187d193093778a056c0bdcbf4df05e13a27e22fe2"
+    },
+    {
+      "name": "s2m",
+      "path": "weights/segmentation/mivos/saves/s2m.pth",
+      "repository": "https://github.com/hkchengrex/MiVOS",
+      "download": "https://drive.google.com/file/d/1HKwklVey3P2jmmdmrACFlkXtcvNxbKMM/view",
+      "size_bytes": 159426143,
+      "sha256": "7a58addf2870521ce6abeab55bf38b67793f8f2a837040178a7c9e9d024dda34"
+    },
+    {
+      "name": "fbrs",
+      "path": "weights/segmentation/mivos/saves/fbrs.pth",
+      "repository": "https://github.com/iloleg/fbrs_interactive_segmentation",
+      "download": "https://drive.google.com/file/d/1aeq127fuL2P2jh-bubiwAw_UzkN5peEa/view",
+      "size_bytes": 125871674,
+      "sha256": "dfec26f0b9d3966794a8a4b9092c19c6024367461484d2152f1adde1566c2602"
+    }
+  ],
+  "fgst": {
+    "repository": "https://github.com/linjing7/VR-Baseline",
+    "path": "src/vies/methods/deblurring/fgst",
+    "commit": "df795c3611ebfc99079c0ba43ad4524daa7fa8c8",
+    "local_patches": [
+      "Keep FGST, FGABs, SPyNet and required residual/flow operations only",
+      "Remove training registry, loss, dataset and MMEditing dependency",
+      "Load full FGST checkpoint directly; no pretrained SPyNet download",
+      "Inference uses overlapping temporal windows and restores source dimensions"
+    ]
+  }
+}

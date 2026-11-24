@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vies"
+version = "0.2.0"
+description = "Configurable desktop video restoration workbench"
+requires-python = ">=3.10"
+
+[project.scripts]
+vies = "vies.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml", "*.json", "*.pyx", "*.gz", "LICENSE*", "*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[project.optional-dependencies]
+test = ["pytest==8.4.2"]

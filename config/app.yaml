@@ -1,0 +1,306 @@
+# VIES：权重路径相对于项目根目录；界面参数由本文件生成。
+version: 1
+project_root: ..
+runtime:
+  device: cuda:1
+  cache_dir: .runtime/jobs
+  outputs_dir: outputs
+  preview_cache_mb: 192
+  decoder_max_side: 1920
+  threads: 4
+media:
+  ffmpeg: tools/ffmpeg/bin/ffmpeg
+  ffprobe: tools/ffmpeg/bin/ffprobe
+  sequence_fps: '25'
+  crf: 18
+  preset: medium
+  keep_audio: true
+ui:
+  theme: dark
+  width: 1600
+  height: 1000
+segmentation:
+  model_paths:
+    propagation: weights/segmentation/mivos/saves/propagation_model.pth
+    fusion: weights/segmentation/mivos/saves/fusion.pth
+    scribble: weights/segmentation/mivos/saves/s2m.pth
+    click: weights/segmentation/mivos/saves/fbrs.pth
+  objects: 3
+  brush_size: 24
+  opacity: 0.45
+  propagation_size: 480
+methods:
+  dstt:
+    name: DSTT
+    category: 内容修复
+    description: 使用逐帧掩码移除目标，并补全背景。
+    adapter: vies.methods.adapters:inpaint
+    model_path: weights/inpainting/dstt/checkpoints/dstt.pth
+    params: &id001
+      neighbor_stride:
+        label: 邻域步长
+        type: int
+        default: 5
+        min: 1
+        max: 20
+        advanced: true
+      ref_step:
+        label: 参考帧间隔
+        type: int
+        default: 10
+        min: 1
+        max: 100
+        advanced: true
+      max_refs:
+        label: 最多参考帧
+        type: int
+        default: 10
+        min: 0
+        max: 30
+        advanced: true
+      mask_dilation:
+        label: 掩码扩张
+        type: int
+        default: 4
+        min: 0
+        max: 20
+        unit: 像素
+    requires_mask: true
+  fuseformer:
+    name: FuseFormer
+    category: 内容修复
+    description: 使用逐帧掩码移除目标，并补全背景。
+    adapter: vies.methods.adapters:inpaint
+    model_path: weights/inpainting/fuseformer/checkpoints/fuseformer.pth
+    params: *id001
+    requires_mask: true
+  e2fgvi:
+    name: E2FGVI-HQ
+    category: 内容修复
+    description: 使用逐帧掩码移除目标，并补全背景。
+    adapter: vies.methods.adapters:inpaint
+    model_path: weights/inpainting/e2fgvi/release_model/E2FGVI-HQ-CVPR22.pth
+    params: *id001
+    requires_mask: true
+    requires_cuda: true
+  fastdvdnet:
+    name: FastDVDnet
+    category: 去噪
+    description: 利用相邻帧降低视频噪声。
+    adapter: vies.methods.adapters:denoise
+    model_path: weights/denoising/fastdvdnet/checkpoints/model.pth
+    params:
+      noise_sigma:
+        label: 噪声强度
+        type: float
+        default: 25.0
+        min: 0.0
+        max: 100.0
+        step: 1.0
+      chunk_size:
+        label: 分块帧数
+        type: int
+        default: 60
+        min: 5
+        max: 300
+        advanced: true
+  rife:
+    name: RIFE
+    category: 帧率提升
+    description: 提高帧率，保持视频时长与声音同步。
+    adapter: vies.methods.adapters:rife
+    model_path: weights/interpolation/rife/checkpoints/flownet.pkl
+    params:
+      rate:
+        label: 插帧倍率
+        type: choice
+        default: 2
+        choices:
+        - 2
+        - 4
+        - 8
+      uhd:
+        label: 超高清模式
+        type: bool
+        default: false
+    changes_timing: true
+  ldmvfi:
+    name: LDMVFI
+    category: 帧率提升
+    description: 扩散模型插帧，推理较慢。
+    adapter: vies.methods.adapters:ldmvfi
+    model_path: weights/interpolation/ldmvfi/ldmvfi-vqflow-f32-c256-concat_max.ckpt
+    params:
+      rate:
+        label: 插帧倍率
+        type: choice
+        default: 2
+        choices:
+        - 2
+        - 4
+        - 8
+      sampler:
+        label: 采样器
+        type: choice
+        default: DDPM
+        choices:
+        - DDPM
+        - DDIM
+      steps:
+        label: DDIM 步数
+        type: int
+        default: 200
+        min: 10
+        max: 1000
+        advanced: true
+      seed:
+        label: 随机种子
+        type: int
+        default: 23
+        min: 0
+        max: 2147483647
+        advanced: true
+    changes_timing: true
+    requires_cuda: true
+  realviformer:
+    name: RealViformer · 4×
+    category: 超分辨率
+    description: 将画面宽高分别放大四倍。
+    adapter: vies.methods.adapters:super_resolution
+    model_path: weights/super_resolution/realviformer/checkpoints/weights.pth
+    params:
+      chunk_size:
+        label: 分块帧数
+        type: int
+        default: 15
+        min: 1
+        max: 100
+        advanced: true
+    changes_geometry: true
+  remaster:
+    name: Remaster
+    category: 画质修复
+    description: 修复老影片细节，保留原有颜色。
+    adapter: vies.methods.adapters:remaster
+    model_path: weights/restoration/remaster/checkpoints/remasternet.pth.tar
+    params:
+      min_size:
+        label: 推理短边
+        type: int
+        default: 320
+        min: 64
+        max: 1080
+        step: 16
+        unit: px
+  vcgan:
+    name: VCGAN
+    category: 自动上色
+    description: 为黑白视频生成连续的颜色。
+    adapter: vies.methods.adapters:colorize
+    model_path: weights/colorization/vcgan/train/models/model1_Second_Stage_epoch500_bs1_448p.pth
+    params: {}
+    auxiliary_paths:
+      flow_path: weights/colorization/vcgan/train/trained_models/pwcNet-default.pytorch
+    requires_cuda: true
+  globalflow:
+    name: GlobalFlowNet
+    category: 视频防抖
+    description: 平滑相机运动并裁剪边缘。
+    adapter: vies.methods.adapters:stabilize
+    model_path: weights/stabilization/globalflow/GlobalFlowNets/trainedModels/GFlowNet.pth
+    params:
+      crop:
+        label: 保留画面比例
+        type: float
+        default: 0.8
+        min: 0.5
+        max: 1.0
+        step: 0.05
+    changes_geometry: true
+    requires_cuda: true
+  fgst:
+    name: FGST
+    category: 去模糊
+    description: 恢复动态视频中的清晰细节。
+    adapter: vies.methods.adapters:deblur
+    model_path: weights/deblurring/fgst/FGST_dvd.pth
+    params:
+      variant:
+        label: 模型版本
+        type: choice
+        default: DVD
+        choices:
+        - DVD
+        - GoPro
+      window:
+        label: 滑动窗口帧数
+        type: choice
+        default: 5
+        choices:
+        - 5
+        - 7
+        - 9
+        - 11
+        - 13
+        - 15
+        advanced: true
+    auxiliary_paths:
+      gopro_path: weights/deblurring/fgst/FGST_gopro.pth
+  aiod:
+    name: AIOD
+    category: 去闪烁
+    description: 对当前视频优化神经表示，减少亮度与颜色闪烁；耗时较长。
+    adapter: vies.methods.adapters:deflicker
+    model_path: weights/deflickering/aiod/checkpoints/neural_filter.pth
+    params:
+      iterations:
+        label: 优化迭代次数
+        type: int
+        default: 10001
+        min: 1
+        max: 100001
+        advanced: true
+      samples:
+        label: 每次采样数
+        type: int
+        default: 10000
+        min: 100
+        max: 50000
+        advanced: true
+      max_frames:
+        label: 最大处理帧数
+        type: int
+        default: 200
+        min: 5
+        max: 1000
+        advanced: true
+      downsample:
+        label: 计算降采样倍数
+        type: int
+        default: 4
+        min: 1
+        max: 8
+        advanced: true
+    auxiliary_paths:
+      flow_path: weights/deflickering/aiod/checkpoints/raft-things.pth
+      refinement_path: weights/deflickering/aiod/checkpoints/local_refinement_net.pth
+    requires_cuda: true
+  hdr:
+    name: HDRTVDM
+    category: 动态范围
+    description: 输出 16 位图像；MP4 为 SDR 预览，不包含 HDR 显示元数据。
+    adapter: vies.methods.adapters:hdr
+    model_path: weights/hdr/hdrtvdm/method/params.pth
+    params:
+      variant:
+        label: 映射风格
+        type: choice
+        default: 快速版
+        choices:
+        - 快速版
+        - 细节版
+        - 艺术版
+    auxiliary_paths:
+      detail_path: weights/hdr/hdrtvdm/method/params_3DM.pth
+      art_path: weights/hdr/hdrtvdm/method/params_DaVinci.pth
+    produces_hdr: true

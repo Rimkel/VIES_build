@@ -1,0 +1,9 @@
+name: vies
+channels:
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+dependencies:
+  - python=3.10
+  - pip=24.2
+  - setuptools=65.6.3
+  - wheel=0.44.0
+  - cudatoolkit=11.8

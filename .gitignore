@@ -1,0 +1,27 @@
+# Python and editor caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.idea/
+
+# Runtime state, logs, exports and local media
+.runtime/
+outputs/
+data/
+logs/
+*.log
+*.log.*
+
+# Model weights (including weights placed outside weights/)
+weights/
+*.pt
+*.pth
+*.pth.tar
+*.ckpt
+*.safetensors
+*.onnx
+
+# Downloaded tools and archives
+tools/ffmpeg/bin/
+*.zip
